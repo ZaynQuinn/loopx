@@ -104,7 +104,7 @@ def test_calendar_actual_cli_preserves_capability_action_without_host(tmp_path, 
     for action, execute, host in [("plan", False, "generic-cli"),
         ("run-once", False, "generic-cli"), ("run-once", True, "generic-cli"),
         ("run-once", True, "codex-cli")]:
-        extras = ["--project", str(registry.parent)] if action == "run-once" else []
+        extras = ["--project", str(registry.parent)] if action == "run-once" else ["--include-transaction-detail"]
         code = main([*prefix, "turn", action, *scope, "--host", host,
                      "--execution-mode", "isolated-headless", *extras,
                      *(["--execute"] if execute else [])])
@@ -120,6 +120,7 @@ def test_calendar_actual_cli_preserves_capability_action_without_host(tmp_path, 
         # directly instead of requiring the historical executor adapter.
         assert "turn_envelope" not in turn
         work = turn["work_contract"]
+        assert work["effective_action"] == "governed_capability_intent"
         assert work["interaction_contract"]["cli_channel"]["next_cli_actions"] == [command]
         assert not any(turn["effects"].values())
         # The source may retain competing replan advice; capability precedence
